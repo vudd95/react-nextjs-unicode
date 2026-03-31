@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import useSWR from "swr";
+import useSWR, { mutate } from "swr"; //mutate global
 
-const getPosts = async () => {
-  const response = await fetch("https://jsonplaceholder.typicode.com/posts");
+const getTodos = async () => {
+  const response = await fetch("http://localhost:3001/todos");
 
   if (!response.ok) {
     throw new Error("Failed to fetch data");
@@ -13,12 +13,26 @@ const getPosts = async () => {
 
 const TodoList = () => {
   const {
-    data: posts,
+    data: todos,
     isLoading,
     error,
-  } = useSWR("posts", getPosts, {
+    // mutate,
+  } = useSWR("/todos", getTodos, {
     fallbackData: [],
   });
+
+  const handleReload = () => {
+    // mutate(
+    //   (data: { id: number; title: string; body: string }[]) => {
+    //     console.log(data);
+    //     return data;
+    //   },
+    //   {
+    //     revalidate: false,
+    //   },
+    // );
+    mutate("/todos");
+  };
   if (isLoading) {
     return <h2>Loading...</h2>;
   }
@@ -28,11 +42,12 @@ const TodoList = () => {
   return (
     <div className="w-full flex flex-col gap-5">
       <span>Todo List Clone</span>
-      {posts.map((post: { id: number; title: string; body: string }) => (
-        <div className="" key={post.id}>
+      <button onClick={handleReload}>Reload</button>
+      {todos.map((todo: { id: number; title: string; body: string }) => (
+        <div className="" key={todo.id}>
           <h2>
-            <Link href={`/nextjs/data-fetching/todos/${post.id}`}>
-              {post.id}: {post.title}
+            <Link href={`/nextjs/data-fetching/todos/${todo.id}`}>
+              {todo.title}
             </Link>
           </h2>
         </div>
